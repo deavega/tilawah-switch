@@ -51,6 +51,23 @@ Kartu SD
 
 Pastikan tidak bertumpuk menjadi `murotal/murotal/001.mur`.
 
+## Ikon di menu utama (opsional)
+
+Berkas `.nro` hanya muncul di menu homebrew. Supaya ikon Tilawah tampil di menu utama (HOME) Switch, pasang *forwarder*: pintasan kecil yang membuka `Tilawah.nro` di kartu SD. Cara termudah lewat [Sphaira](https://github.com/ITotalJustice/sphaira):
+
+1. Pastikan Tilawah sudah terpasang di `/switch/Tilawah/Tilawah.nro` dan bisa dibuka dari menu homebrew.
+2. Unduh Sphaira dari [halaman rilisnya](https://github.com/ITotalJustice/sphaira/releases), salin ke kartu SD, lalu buka dari menu homebrew.
+3. Sorot **Tilawah**, tekan **X** (Options), lalu pilih **Install Forwarder**.
+4. Jika Sphaira meminta izin memasang aplikasi, setujui. Pengaturannya ada di **Y** (Menu) → **Advanced Options** → **Install options**.
+5. Periksa nama dan ikonnya, lalu pilih **Create**. Setelah selesai, ikon Tilawah muncul di menu utama.
+
+Yang perlu diperhatikan:
+
+- Forwarder memerlukan *sigpatches*. Tanpa itu, pemasangan atau pembukaannya gagal.
+- Memasang aplikasi tidak resmi menambah risiko konsol diblokir (*ban*) oleh Nintendo. Sebaiknya pasang di emuMMC yang tidak tersambung ke layanan Nintendo.
+- Jangan memindahkan atau mengganti nama `Tilawah.nro`, karena forwarder mencarinya di lokasi yang sama. Untuk memperbarui Tilawah, cukup timpa berkasnya.
+- Forwarder tidak wajib. Semua fitur Tilawah tetap jalan dari menu homebrew.
+
 ## Tombol saat membaca
 
 | Tombol | Fungsi |
