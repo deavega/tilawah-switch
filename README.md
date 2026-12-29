@@ -74,12 +74,20 @@ Contoh 40 hari jadwal Kemenag 2026 di 6 kota (Jakarta, Bekasi, Wonosobo, Makassa
 
 ## Arah kiblat
 
-Switch tidak punya kompas, jadi arahnya perlu patokan:
+Switch tidak punya kompas seperti HP, jadi arah awalnya dikunci dulu. Setelannya cukup sekali di awal:
 
-1. **Matahari:** hadapkan badan ke arah matahari, lalu putar sebesar angka di layar. Aplikasi juga menunjukkan jam saat bayangan benda tegak jatuh tepat ke arah kiblat.
-2. **Memutar konsol:** pegang mendatar, arahkan sisi atasnya ke matahari (A) atau ke utara sejati (X), lalu putar. Jarum mengikuti sensor gerak. Ketelitiannya bergantung pada patokan awal, dan sensor bisa bergeser perlahan; kunci ulang setelah beberapa menit.
+- **Kota:** dipilih sekali, tersimpan terus.
+- **Arah:** dikunci sekali tiap membuka aplikasi. Jarumnya lalu mengikuti putaran konsol sendiri.
 
-Jangan menatap matahari. Sejajarkan konsol dengan bayangan benda tegak.
+![Panduan kiblat](docs/panduan-kiblat.png)
+
+1. **Siang, pakai matahari:** letakkan konsol mendatar, sejajar dengan bayangan pensil tegak, sisi atas ke arah matahari. Tekan A.
+2. **Malam, pakai kompas HP:** sejajarkan sisi atas konsol dengan utara di kompas HP (beri jarak sekitar 30 cm). Tekan X.
+3. **Putar konsol** sampai lambang Ka'bah berada di atas.
+
+Panduan bergambar ini tampil saat pertama membuka layar kiblat; tekan Y untuk membukanya lagi. Kunci lepas bila konsol tidur, masuk dok, atau tombol HOME ditekan. Sensor gerak bergeser perlahan, jadi kunci ulang bila sudah beberapa menit. Ketelitiannya bergantung pada patokan awal.
+
+Tanpa mengunci pun, layar ini menunjukkan berapa derajat badan harus diputar dari arah matahari, dan jam saat bayangan benda tegak jatuh tepat ke arah kiblat. Jangan menatap matahari.
 
 ## Bangun sendiri
 

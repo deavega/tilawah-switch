@@ -30,7 +30,7 @@ enum { K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_A = 16, K_B = 32, K_X = 
 void plat_save(int id, const void *p, int n);              /* 0 = save.dat, 1 = salat.dat */
 int plat_load(int id, void *p, int n);
 s64 plat_now(int *zona);                                   /* detik Unix (UTC) dan selisih zona jam konsol, menit */
-int plat_yaw(double *deg);                                 /* putaran mendatar kumulatif, searah jarum jam; 0 bila tanpa sensor */
+int plat_yaw(double *deg);                                 /* putaran mendatar kumulatif, searah jarum jam; 0 bila tanpa sensor, selain itu nomor sesi (berubah bila sempat terputus) */
 int aud_open(int surah, int n);
 void aud_play(int k);
 void aud_pause(int p);

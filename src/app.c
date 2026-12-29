@@ -48,7 +48,7 @@ static void finds(int a) { if (fi_a == a) return; fi_a = a; fi_n = AY[a + 1].fin
 #define MAXBM 199
 typedef struct { u32 magic; u16 last, nbm; u8 theme, ar, tr, tajwid, showtr, showlt, shownote, started; u16 bm[MAXBM]; u16 rep; u32 sum; } Save;      /* susunan sama dengan PSP/Vita */
 static Save sv; static int sv_dirty;
-typedef struct { u32 magic; u16 kode; u8 jam, _[5]; u32 sum; } Salat; static Salat sl; static int kt = -1;      /* kota jadwal salat; jam: 1 = pakai jam konsol apa adanya */
+typedef struct { u32 magic; u16 kode; u8 jam, pandu, _[4]; u32 sum; } Salat; static Salat sl; static int kt = -1;      /* kota jadwal salat; jam: 1 = pakai jam konsol apa adanya */
 static u32 svsum(const Save *s) { u32 h = 2166136261u; const u8 *p = (const u8 *)s; for (u32 i = 0; i < sizeof(Save) - 4; i++) h = (h ^ p[i]) * 16777619u; return h; }
 void app_flush(void) { if (sv_dirty) { sv.sum = svsum(&sv); plat_save(0, &sv, sizeof sv); sv_dirty = 0; } }
 static void sl_simpan(void) { sl.magic = 0x314c5354; sl.sum = sl.magic ^ sl.kode * 2654435761u ^ sl.jam; plat_save(1, &sl, sizeof sl); }
@@ -147,7 +147,7 @@ static int arange_w(int a, int b) { int w = 0; for (int i = a; i <= b; i++) w +=
 static void arange(int a, int b, int xr, int base, u32 force) { for (int i = a; i <= b; i++) { arun(TK[i], xr, base, force); xr -= aw(TK[i]) + ASP[Z]; } }
 
 /* ================= status ================= */
-enum { HOME, SURAH, JUZ, SEARCH, RESULT, MARKS, GUIDE, GDET, TAJ, SET, READER, MENU, JUMP, ABOUT, SALAT, KIBLAT, KOTA, NSCR };
+enum { HOME, SURAH, JUZ, SEARCH, RESULT, MARKS, GUIDE, GDET, TAJ, SET, READER, MENU, JUMP, ABOUT, SALAT, KIBLAT, KOTA, PANDU, NSCR };
 static int stack[16], sp_, dirty, frame; enum { TOP = 1, BOT = 2, ALL = 3 };
 #define SCR (stack[sp_])
 static u32 held, down, rep; static int rept, t_free; static char toast[64]; static int toast_t;
@@ -429,14 +429,18 @@ static void lima(const int *w, int x, int y, int lebar, int mark, u32 c, u32 cm)
     static const u8 S5[5] = {W_SUBUH, W_ZUHUR, W_ASAR, W_MAGRIB, W_ISYA}; char b[16]; for (int i = 0; i < 5; i++) { int cx = x + lebar * (2 * i + 1) / 10; int on = S5[i] == mark; jam(b, w[S5[i]]); txtc(on ? F11B : F11, cx, y, WN[S5[i]], on ? c : cm); txtc(on ? F16B : F15, cx, y + 20, b, c); }
 }
 /* ---- kiblat ---- */
-static struct { int on, menit; double h0, y0, h; } K_;       /* kunci arah: h = arah sisi atas konsol, derajat dari utara */
+static struct { int on, ep; s64 t; double h0, y0, h; } K_;       /* kunci arah: h = arah sisi atas konsol, derajat dari utara */
 static double sudut(double d) { d = fmod(d, 360); return d > 180 ? d - 360 : d <= -180 ? d + 360 : d; }
 static void surya_kini(double *az, double *al) { matahari((double)J.utc / 86400 + 2440587.5, KLA, KLO, az, al); }
 static void kunci(int pakai_matahari) {
-    double y, az = 0, al = 0; surya_kini(&az, &al); if (pakai_matahari && al < 1) { say("Matahari sedang di bawah ufuk"); return; } if (!plat_yaw(&y)) { say("Perlu mode genggam dengan Joy-Con"); return; }
-    K_.on = 1; K_.menit = 0; K_.y0 = y; K_.h0 = K_.h = pakai_matahari ? az : 0; say(pakai_matahari ? "Terkunci ke matahari" : "Terkunci ke utara"); dirty = ALL;
+    double y, az = 0, al = 0; int ep; surya_kini(&az, &al); if (pakai_matahari && al < 1) { say("Matahari sedang di bawah ufuk"); return; } if (!(ep = plat_yaw(&y))) { say("Perlu mode genggam dengan Joy-Con"); return; }
+    K_.on = 1; K_.ep = ep; K_.t = J.utc; K_.y0 = y; K_.h0 = K_.h = pakai_matahari ? az : 0; say(pakai_matahari ? "Terkunci ke matahari" : "Terkunci ke utara"); dirty = ALL;
 }
-static void kiblat_tick(void) { static int f; if (!K_.on || SCR != KIBLAT) return; double y; if (!plat_yaw(&y)) { K_.on = 0; say("Sensor gerak terputus"); return; } double h = K_.h0 + y - K_.y0; if (++f % 3600 == 0) K_.menit++, dirty |= BOT; if (fabs(h - K_.h) > .15) { K_.h = h; dirty |= TOP; } }
+#define LAMA (K_.on && llabs((long long)(J.utc - K_.t)) >= 180)      /* sensor bergeser perlahan: sarankan kunci ulang */
+static void kiblat_tick(void) {                             /* kunci berlaku di semua layar selama aplikasi terbuka */
+    static int lm; if (!K_.on) return; double y; if (plat_yaw(&y) != K_.ep) { K_.on = 0; dirty = ALL; if (SCR == KIBLAT) say("Kunci lepas, kunci ulang arahnya"); return; }
+    if (LAMA != lm) { lm = LAMA; dirty = ALL; } double h = K_.h0 + y - K_.y0; if (SCR == KIBLAT && fabs(h - K_.h) > .15) { K_.h = h; dirty |= TOP; }
+}
 static int bayang[2]; static long by_jd; static int by_k = -1;
 static void cari_bayang(void) {                             /* menit saat matahari searah kiblat [0] dan berlawanan [1], bila ada hari ini */
     if (by_jd == J.jd && by_k == kt) return; by_jd = J.jd; by_k = kt; bayang[0] = bayang[1] = -1; double q = kiblat(KLA, KLO), a, al, p[2] = {0, 0}; for (int m = 0; m < 1440; m++) { matahari(J.jd - .5 + (m / 60. - KO[kt].tz) / 24, KLA, KLO, &a, &al); for (int i = 0; i < 2; i++) { double d = sudut(a - q - 180 * i); if (m && al > 4 && fabs(d) < 90 && d * p[i] <= 0 && fabs(p[i]) < 90) bayang[i] = m; p[i] = d; } }
@@ -466,12 +470,56 @@ static void draw_kiblat(void) {
     if (al > 2) { double d = sudut(q - az); snprintf(b, sizeof b, "Hadapkan badan ke arah matahari, lalu putar %d derajat ke %s.", (int)lround(fabs(d)), d > 0 ? "kanan" : "kiri"); } else snprintf(b, sizeof b, "Matahari sedang di bawah ufuk."); KP(F11, 16, P->ink);
     if (bayang[1] >= 0) { jam(c, bayang[1]); snprintf(b, sizeof b, "Pukul %s: bayangan benda tegak jatuh ke arah kiblat.", c); y += 3; KP(F11, 16, P->ink); } if (bayang[0] >= 0) { jam(c, bayang[0]); snprintf(b, sizeof b, "Pukul %s: matahari tepat di arah kiblat.", c); y += 3; KP(F11, 16, P->ink); } y += 6;
     snprintf(b, sizeof b, "Dengan memutar konsol"); KP(F13B, 19, P->acc);
-    if (K_.on) snprintf(b, sizeof b, "%s", K_.menit >= 3 ? "Sudah lama sejak dikunci. Kunci ulang supaya tetap teliti." : "Putar konsol mendatar sampai lambang Ka" CH_APOS "bah berada di atas. Tekan Y untuk melepas kunci."); else snprintf(b, sizeof b, "Switch tidak punya kompas. Pegang mendatar, arahkan sisi atas ke matahari (lihat bayangan) atau utara, lalu kunci."); KP(F11, 16, K_.menit >= 3 && K_.on ? P->gold : P->ink);
+    if (K_.on) snprintf(b, sizeof b, "%s", LAMA ? "Sudah beberapa menit sejak dikunci. Kunci ulang supaya tetap teliti." : "Putar konsol mendatar sampai lambang Ka" CH_APOS "bah berada di atas. Tekan Y untuk melepas kunci."); else snprintf(b, sizeof b, "Kunci arah sekali di awal, lalu jarum mengikuti putaran konsol. Tekan Y untuk panduan bergambar."); KP(F11, 16, LAMA ? P->gold : P->ink);
 #ifdef HOST
     if (y > kbtn(0) + 2) printf("teks kiblat kepanjangan %d\n", y);
 #endif
     for (int i = 0; i < 2; i++) { int yy = kbtn(i), on = i || al >= 1; rrect(10, yy, SW - 20, 38, 11, i ? P->card : on ? P->acc : P->sel); u32 k = i ? P->ink : on ? P->onacc : P->mute; icon(i ? IC_KIBLAT : IC_SUN, 22, yy + 8, k); txt(F13B, 54, yy + 24, i ? "Kunci ke utara" : "Kunci ke matahari", k); txtr(F13B, SW - 26, yy + 24, i ? "X" : "A", ALPHA(k, 160)); }
-    header("Arah kiblat", 0);
+    header("Arah kiblat", "Panduan");
+}
+/* ---- panduan kiblat bergambar ---- */
+#define NPD 4
+static int pd;
+static void buka_pandu(void) { pd = 0; if (!sl.pandu) { sl.pandu = 1; sl_simpan(); } push(PANDU); }
+typedef struct { double cx, cy, s, a; } Bid;                 /* bidang gambar: pusat, skala, putaran (derajat, searah jarum jam) */
+static void titik(const Bid *b, double x, double y, float *o) { double t = b->a * M_PI / 180, c = cos(t), n = sin(t); x *= b->s; y *= b->s; o[0] = (b->cx + x * c - y * n) * SC; o[1] = (b->cy + x * n + y * c) * SC; }
+static void kotak(const Bid *b, double x, double y, double w, double h, double r, u32 c) {      /* kotak membulat yang bisa diputar */
+    float p[48]; int n = 0; for (int q = 0; q < 4; q++) for (int i = 0; i < 6; i++) { double t = (q * 90 + i * 18 - 90) * M_PI / 180; titik(b, (q == 0 || q == 1 ? x + w - r : x + r) + cos(t) * r, (q == 1 || q == 2 ? y + h - r : y + r) + sin(t) * r, p + 2 * n++); } d_poly(p, 24, c);
+}
+static void bulat(const Bid *b, double x, double y, double r, u32 c) { float p[2]; titik(b, x, y, p); d_ring(p[0], p[1], 0, r * b->s * SC, c); }
+static void konsol(const Bid *b, double ki) {                /* Switch dari atas; jarum di layarnya menunjuk ki derajat dari sisi atas */
+    kotak(b, -64, -27, 128, 54, 13, P->acc); kotak(b, -45, -27, 90, 54, 3, HEX(0x20282B)); kotak(b, -39, -21, 78, 42, 2, P->bg); bulat(b, -55, -13, 5, HEX(0x20282B)); bulat(b, 55, 8, 5, HEX(0x20282B)); for (int i = 0; i < 4; i++) { static const s8 D[4][2] = {{0, -4}, {4, 0}, {0, 4}, {-4, 0}}; bulat(b, -55 + D[i][0], 9 + D[i][1], 1.7, HEX(0x20282B)); bulat(b, 55 + D[i][0], -13 + D[i][1], 1.7, HEX(0x20282B)); }
+    d_ring(b->cx * SC, b->cy * SC, 16.6f * b->s * SC, 18 * b->s * SC, P->line); panah(b->cx, b->cy, ki + b->a, -8 * b->s, 15 * b->s, 3.4 * b->s, P->gold);
+}
+static void anak_panah(double x, double y, double a, double l, u32 c) { double t = a * M_PI / 180, X = x + sin(t) * l, Y = y - cos(t) * l; garis(x, y, a, 0, l - 8, 3, c); float p[6] = {X * SC, Y * SC, (X - sin(t) * 11 + cos(t) * 6.5) * SC, (Y + cos(t) * 11 + sin(t) * 6.5) * SC, (X - sin(t) * 11 - cos(t) * 6.5) * SC, (Y + cos(t) * 11 - sin(t) * 6.5) * SC}; d_poly(p, 3, c); }
+static void ikon_besar(int ic, double x, double y, double r, u32 bg, u32 c) { d_ring(x * SC, y * SC, 0, r * SC, bg); const u16 *q = IC_RECT[ic]; d_spr(&TI, q[0], q[1], q[2], q[3], (int)(x * SC) - q[2] / 2, (int)(y * SC) - q[3] / 2, c); }
+static void draw_pandu(void) {
+    const double cx = TW / 2; px_rect(0, 0, TW, SH, P->bg); rrect(14, 14, TW - 28, SH - 28, 16, P->card);
+    switch (pd) {
+    case 0: { char b[64]; snprintf(b, sizeof b, "%s", kt < 0 ? "" : S_(KO[kt].name)); static const char *T[2] = {"Kota", "Arah"}, *U[2] = {"Sekali seterusnya", "Sekali tiap buka aplikasi"}; for (int i = 0; i < 2; i++) { int y = 50 + i * 136; rrect(34, y, TW - 68, 120, 14, i ? P->sel : P->bg); ikon_besar(i ? IC_KIBLAT : IC_PIN, 82, y + 60, 28, P->acc, P->onacc); txt(F24B, 128, y + 48, T[i], P->ink); txt(F13B, 128, y + 70, U[i], P->acc); txtw(F11, 128, y + 90, TW - 172, i ? "Kunci, lalu jarum mengikuti sendiri" : b, P->mute); } break; }
+    case 1: { double a = 32, t = a * M_PI / 180; Bid k = {cx - 48, 214, 1.12, a}; double tx = 278, ty = 200; ikon_besar(IC_SUN, cx + 88, 62, 24, HEX(0xF3D9A0), HEX(0x9A6B12)); for (int i = 0; i < 3; i++) { double q = 34 + i * 17; garis(cx + 88 - sin(t) * q, 62 + cos(t) * q, a, 0, 9, 2.4, P->gold); }
+        garis(tx, ty, a + 180, 0, 86, 7, ALPHA(P->ink, 90)); d_ring(tx * SC, ty * SC, 0, 7 * SC, P->ink); d_ring(tx * SC, ty * SC, 0, 3 * SC, P->card); txt(F11, 292, 197, "pensil", P->mute); txt(F11, 292, 210, "tegak", P->mute); txt(F11, 242, 284, "bayangan", P->mute);
+        konsol(&k, 295 - 155); anak_panah(k.cx + sin(t) * 38, k.cy - cos(t) * 38, a, 58, P->gold); txtc(F13B, cx, 330, "Sisi atas konsol ke arah matahari", P->ink); break; }
+    case 2: { Bid k = {cx - 44, 196, 1.2, 0}, h = {cx + 104, 190, 1.2, 0}; kotak(&h, -21, -42, 42, 84, 7, HEX(0x20282B)); kotak(&h, -18, -36, 36, 72, 3, P->bg); d_ring(h.cx * SC, h.cy * SC, 14.6f * 1.2f * SC, 16 * 1.2f * SC, P->line); panah(h.cx, h.cy, 0, 0, 17, 4, HEX(0xCF1F35)); panah(h.cx, h.cy, 180, 0, 17, 4, P->line); txtc(F11B, (int)h.cx, 170, "U", P->ink);
+        konsol(&k, 295); anak_panah(k.cx, 152, 0, 56, P->gold); anak_panah(h.cx, 134, 0, 38, P->gold); txtc(F24B, (int)k.cx, 84, "U", P->ink); txtc(F24B, (int)h.cx, 84, "U", P->ink); txtc(F11, (int)h.cx, 262, "kompas HP", P->mute); txtc(F11, (int)k.cx, 262, "konsol", P->mute); txtc(F13B, cx, 330, "HP dan konsol sama-sama ke utara", P->ink); break; }
+    default: { Bid k0 = {cx, 206, 1.15, 0}, k = {cx, 206, 1.35, -38}; (void)k0; double t = k.a * M_PI / 180; ikon_besar(IC_KABAH, cx + sin(t) * 142, 206 - cos(t) * 142, 24, HEX(0xF3D9A0), HEX(0x4E2C17)); konsol(&k, 0); anak_panah(cx + sin(t) * 42, 206 - cos(t) * 42, k.a, 66, P->gold);
+        for (int i = 0; i < 13; i++) { double q = (58 - i * 5) * M_PI / 180; garis(cx + sin(q) * 122, 206 - cos(q) * 122, 58 - i * 5 - 90, 0, 7, 2.6, P->acc); } { double q = -8 * M_PI / 180; anak_panah(cx + sin(q) * 122 + 8, 206 - cos(q) * 122 - 1, -96, 16, P->acc); } txtc(F13B, cx, 330, "Putar sampai Ka" CH_APOS "bah di atas", P->ink); }
+    }
+}
+static const char *PJ[NPD] = {"Cukup sekali di awal", "Siang: pakai matahari", "Malam: pakai kompas HP", "Lalu putar konsol"};
+static const char *PT[NPD] = {
+    "Switch tidak punya kompas seperti HP, jadi arah awalnya perlu dikunci dulu.\nKota: pilih sekali, tersimpan terus.\nArah: kunci sekali tiap membuka aplikasi. Jarumnya lalu mengikuti putaran konsol sendiri.\nKunci lepas bila konsol tidur, masuk dok, atau Anda menekan tombol HOME.",
+    "1. Tegakkan pensil di lantai yang kena matahari.\n2. Letakkan konsol mendatar di sampingnya, sejajar dengan bayangan. Sisi atas konsol mengarah ke matahari.\n3. Tekan A, Kunci ke matahari.\nTidak perlu alat lain: posisi matahari dihitung dari jam dan kota. Jangan menatap matahari langsung.",
+    "1. Buka aplikasi kompas di HP, lalu putar HP sampai menunjuk utara.\n2. Letakkan konsol mendatar di sampingnya, sisi atas searah dengan HP.\n3. Tekan X, Kunci ke utara.\nBeri jarak sekitar 30 cm. Magnet di Joy-Con dan speaker bisa mengganggu kompas HP.",
+    "1. Angkat konsol, tetap mendatar.\n2. Putar pelan sampai lambang Ka" CH_APOS "bah berada di atas dan lingkarannya berwarna emas.\n3. Sisi atas konsol sekarang menghadap kiblat.\nSensor bergeser perlahan. Bila sudah beberapa menit, kunci ulang supaya tetap teliti."};
+static void draw_pandu_teks(void) {
+    header(PJ[pd], 0); int y = BH0 + 10, X = 14, W = SW - 28; const char *s = PT[pd]; static char l[400];
+    while (*s) { int n = strcspn(s, "\n"); memcpy(l, s, n); l[n] = 0; s += n; if (*s) s++; int nm = l[0] >= '1' && l[0] <= '9' && l[1] == '.'; if (nm) { char d[2] = {l[0], 0}; rrect(X, y + 1, 18, 18, 8, P->acc); txtc(F11B, X + 9, y + 14, d, P->onacc); y += para(F13, X + 26, y + 14, W - 26, 18, l + 3, P->ink, 1, 0, 0) * 18 + 8; } else y += para(F13, X, y + 14, W, 18, l, P->ink, 1, 0, 0) * 18 + 8; }
+#ifdef HOST
+    if (y > SH - 78) printf("panduan %d kepanjangan %d\n", pd, y);
+#endif
+    for (int i = 0; i < NPD; i++) rrect(SW / 2 - 27 + i * 15 - (i > pd ? -6 : 0), SH - 70, i == pd ? 14 : 8, 6, 3, i == pd ? P->acc : P->line);
+    int kiri = pd > 0; if (kiri) { rrect(10, SH - 52, 112, 40, 12, P->card); txtc(F13B, 66, SH - 27, "Sebelumnya", P->ink); } int x = kiri ? 130 : 10, w = SW - 10 - x; rrect(x, SH - 52, w, 40, 12, P->acc); txtc(F13B, x + w / 2, SH - 27, pd < NPD - 1 ? "Lanjut" : "Mulai", P->onacc);
 }
 static void draw_salat(void) {                              /* panel kiri: satu hari */
     char b[80], c[40]; int s = L[SALAT].sel; long jd = hari_jd(bln.y, bln.m, 1) + s; int ini = jd == J.jd; const int *w = bln.t[s]; int m, n = berikut(&m); px_grad(0, 0, TW, 112, P->h1, P->h2); pattern(0, 0, TW, 112, 16);
@@ -522,8 +570,8 @@ static void draw_top(void) {
         if (g->nex) { const GEx *e = &GE[g->ex + gd_ex % g->nex]; const Aya *a = &AY[e->aya]; int h = SH - 26 - y; if (h > 150) h = 150; if (h > ALH[Z] + 14) { rrect(10, y, TW - 20, h, 12, P->card); snprintf(b, sizeof b, "Contoh %d dari %d", gd_ex % g->nex + 1, g->nex); txt(F11, 22, y + 19, b, P->mute); ref(b, sizeof b, e->aya); txtr(F13B, TW - 22, y + 19, b, P->acc); int w = arange_w(a->tok + e->w0, a->tok + e->w1), yy = y + 22 + (h - 22 - ALH[Z]) / 2 + ABASE[Z]; if (w < TW - 32) arange(a->tok + e->w0, a->tok + e->w1, TW / 2 + w / 2, yy, 0); else arun(TK[a->tok + e->w0], TW / 2 + aw(TK[a->tok + e->w0]) / 2, yy, 0); } }
         if (s == GDET) HINTS({"<>", "Contoh"}, {"A", "Buka"}, {"L/R", "Materi"}, {"B", "Kembali"}); else HINTS({"A", "Pelajari"}, {"L/R", "Loncat"}, {"B", "Kembali"}); break; }
     case SET: top_aya(5, -1, -1); HINTS({"<>", "Ubah"}, {"B", "Selesai"}); break;
-    case ABOUT: hero(); icon(IC_SURAH, TW / 2 - 11, 122, P->hink); txtc(F24B, TW / 2, 178, "Tilawah", P->hink); txtc(F13, TW / 2, 202, "Versi 1.5 untuk Nintendo Switch", P->hmute); txtc(F13, TW / 2, 221, "Al-Qur" CH_APOS "an & terjemahan Kemenag", P->hmute); break;
-    case SALAT: draw_salat(); break; case KIBLAT: draw_kompas(); break; case KOTA: draw_peta();
+    case ABOUT: hero(); icon(IC_SURAH, TW / 2 - 11, 122, P->hink); txtc(F24B, TW / 2, 178, "Tilawah", P->hink); txtc(F13, TW / 2, 202, "Versi 1.6 untuk Nintendo Switch", P->hmute); txtc(F13, TW / 2, 221, "Al-Qur" CH_APOS "an & terjemahan Kemenag", P->hmute); break;
+    case SALAT: draw_salat(); break; case KIBLAT: draw_kompas(); break; case PANDU: draw_pandu(); break; case KOTA: draw_peta();
     }
 }
 
@@ -597,7 +645,7 @@ static void draw_jump(void) {
 static void draw_bot(void) {
     px_rect(0, 0, SW, SH, P->bg);
     switch (SCR) {
-    case HOME: draw_home(); break; case READER: draw_reader(); break; case SEARCH: draw_search(); break; case JUMP: draw_jump(); break; case KIBLAT: draw_kiblat(); break;
+    case HOME: draw_home(); break; case READER: draw_reader(); break; case SEARCH: draw_search(); break; case JUMP: draw_jump(); break; case KIBLAT: draw_kiblat(); break; case PANDU: draw_pandu_teks(); break;
     case GDET: px_clip(0, BH0, SW, LVH); prose(S_(GU[gd_id].body), BH0 + 6 - L[GDET].sc, 1); px_clip(0, 0, 0, 0); bar(BH0 + 3, LVH - 6, L[GDET].sc, gd_h); header(S_(GU[gd_id].title), 0); break;
     case ABOUT: px_clip(0, BH0, SW, LVH); prose(ABT, BH0 + 6 - L[ABOUT].sc, 1); px_clip(0, 0, 0, 0); bar(BH0 + 3, LVH - 6, L[ABOUT].sc, ab_h); header("Tentang & sumber", 0); break;
     default: draw_list();
@@ -610,8 +658,8 @@ void app_draw(void) { d_target(0); draw_top(); d_target(1); draw_bot(); }
 static void reflow(void) { layout(); int k = LOC(R.cur); R.pg = k ? aln[k] / ANL[Z] : 0; R.h = body(0, 0); R.sc = R.tg = 0; dirty = ALL; }
 static int k_lanjut;                                    /* layar yang dituju sesudah kota dipilih */
 static void go(int s) {
-    if ((s == SALAT || s == KIBLAT) && kt < 0) { k_lanjut = s; s = KOTA; } if (s == SALAT) ke_hari_ini(); if (s == KIBLAT) K_.on = 0; if (s == KOTA) { ql[1] = 0; qb[1][0] = 0; saring(); } if (s == SEARCH) smode = 0, search(0);
-    if (s == SURAH && sv.started) L[SURAH].sel = AY[sv.last].sura - 1; if (s == TAJ) L[TAJ] = (List){0, 0}; if (s == MENU) L[MENU].sel = 0; if (s == JUMP) { jv = AY[R.cur].no; jd = 0; } push(s); }
+    if ((s == SALAT || s == KIBLAT) && kt < 0) { k_lanjut = s; s = KOTA; } if (s == SALAT) ke_hari_ini(); if (s == KOTA) { ql[1] = 0; qb[1][0] = 0; saring(); } if (s == SEARCH) smode = 0, search(0);
+    if (s == SURAH && sv.started) L[SURAH].sel = AY[sv.last].sura - 1; if (s == TAJ) L[TAJ] = (List){0, 0}; if (s == MENU) L[MENU].sel = 0; if (s == JUMP) { jv = AY[R.cur].no; jd = 0; } push(s); if (s == KIBLAT && !sl.pandu) buka_pandu(); }
 static void pilih_kota(void) { if (!nkf) return; set_kota(kf[L[KOTA].sel]); int t = k_lanjut; k_lanjut = 0; pop(); if (t) go(t); else if (SCR == SALAT) ke_hari_ini(); char b[64]; snprintf(b, sizeof b, "%s dipakai", S_(KO[kt].name)); say(b); }
 static void type(int ch) {
     if (smode && ch == 0x1d) { L[KOTA].sel = 0; pop(); return; }
@@ -633,14 +681,15 @@ static int ease(int *v, int t) { int d = t - *v; if (!d) return 0; *v += abs(d) 
 int app_keluar; static int g_tg;
 static void prose_nav(int s) { int m = maxv(0, ltotal(s) - LVH); if (rep & K_DOWN) g_tg += 200; if (rep & K_UP) g_tg -= 200; g_tg = clampi(g_tg, 0, m); if (!t_free) ease(&L[s].sc, g_tg); else g_tg = L[s].sc; }
 static void upd(void) {
-    int s = SCR; if (s != HOME && s != READER && s != SEARCH && s != JUMP && s != GDET && s != ABOUT && s != KIBLAT) nav(s); if (s != SEARCH) smode = 0;
+    int s = SCR; if (s != HOME && s != READER && s != SEARCH && s != JUMP && s != GDET && s != ABOUT && s != KIBLAT && s != PANDU) nav(s); if (s != SEARCH) smode = 0;
     if (down & K_B && s != HOME && s != READER) { if (s == SET) { app_flush(); pop(); if (SCR == READER) reflow(); return; } pop(); return; }
     int n, rh; lsize(s, &n, &rh); int e = L[s].sel;
     switch (s) {
     case HOME: { int o = e; if (down & K_START) { app_flush(); app_keluar = 1; return; } if (rep & K_DOWN) e = !e ? 1 : e < 7 ? e + 2 : 0; if (rep & K_UP) e = !e ? 7 : e < 3 ? 0 : e - 2; if (rep & K_RIGHT) e = e ? (e & 1 ? e + 1 : e - 1) : 0; if (rep & K_LEFT) e = e ? (e & 1 ? e + 1 : e - 1) : 0; L[HOME].sel = e; if (o != e) dirty |= BOT; if (down & K_A) { if (e) go(HM[e - 1].scr); else { in_hl = 0; open_reader(sv.started ? sv.last : 0, 1); } } break; }
     case SURAH: if (down & K_A) in_hl = 0, open_reader(SU[e].first, 1); if (down & K_X) go(SEARCH); break;
     case SALAT: if (rep & (K_L | K_LEFT)) ganti_bulan(-1); if (rep & (K_R | K_RIGHT)) ganti_bulan(1); if (down & K_A) ke_hari_ini(); if (down & K_X) k_lanjut = 0, go(KOTA); if (down & K_Y) go(KIBLAT); break;
-    case KIBLAT: if (down & K_A) kunci(1); if (down & K_X) kunci(0); if (down & K_Y && K_.on) K_.on = 0, dirty = ALL; break;
+    case KIBLAT: if (down & K_A) kunci(1); if (down & K_X) kunci(0); if (down & K_Y) { if (K_.on) K_.on = 0, dirty = ALL; else buka_pandu(); } break;
+    case PANDU: if (rep & (K_RIGHT | K_R) && pd < NPD - 1) pd++, dirty = ALL; if (rep & (K_LEFT | K_L) && pd) pd--, dirty = ALL; if (down & K_A) { if (pd < NPD - 1) pd++, dirty = ALL; else pop(); } break;
     case KOTA: if (down & K_A) pilih_kota(); if (down & (K_X | K_START)) { smode = 1; push(SEARCH); } break;
     case JUZ: if (down & K_A) in_hl = 0, open_reader(JZ[e], 1); break;
     case MARKS: if (down & K_A && n) in_hl = 0, open_reader(sv.bm[e], 1); if (down & K_Y && n) { toggle_bm(sv.bm[e]); if (e >= sv.nbm) L[MARKS].sel = maxv(0, sv.nbm - 1); dirty = ALL; } break;
@@ -664,7 +713,7 @@ static void upd(void) {
 }
 /* ---- sentuhan ---- */
 static struct { int on, x0, y0, x, y, drag, v, kiri; } T_; static u32 inj;
-static int *t_scroll(int *m) { int s = SCR; if (s == HOME || s == SEARCH || s == JUMP || s == KIBLAT) return 0; if (s == READER) { *m = maxv(0, R.h - BVH); return &R.sc; } *m = maxv(0, ltotal(s) - lvh(s)); return &L[s].sc; }
+static int *t_scroll(int *m) { int s = SCR; if (s == HOME || s == SEARCH || s == JUMP || s == KIBLAT || s == PANDU) return 0; if (s == READER) { *m = maxv(0, R.h - BVH); return &R.sc; } *m = maxv(0, ltotal(s) - lvh(s)); return &L[s].sc; }
 static void t_move(int d) { int m, *s = t_scroll(&m); if (!s) return; int o = *s; *s = clampi(o + d, 0, m); if (*s == o) { T_.v = 0; return; } dirty |= BOT; t_free = 1; }
 static void t_kiri(int x, int y) {                          /* ketuk di panel kiri */
     switch (SCR) {
@@ -673,7 +722,7 @@ static void t_kiri(int x, int y) {                          /* ketuk di panel ki
     case HOME: if (y > 228) go(SALAT); else { L[HOME].sel = 0; inj = K_A; } break;
     case SEARCH: if (smode) { int k = kota_dekat(x, y); if (k >= 0) { L[KOTA].sel = k; dirty = ALL; } break; } { int i = (y - 40) / HITH; if (y < 40 || i >= minv(nhit, HITN)) break; Hit h = hits[i]; in_hl = 0; open_reader(h.kind == 0 ? SU[h.idx].first : h.kind == 2 ? JZ[h.idx] : h.idx, 0); } break;
     case KOTA: { int k = kota_dekat(x, y); if (k >= 0) { L[KOTA].sel = k; t_free = 0; dirty = ALL; } else if (y > 222) inj = K_A; break; }
-    case GDET: inj = K_RIGHT; break;
+    case GDET: inj = K_RIGHT; break; case PANDU: inj = x < 60 && pd ? K_L : K_A; break;
     case SURAH: case JUZ: case MARKS: case RESULT: case GUIDE: case TAJ: inj = K_A; break;
     case SALAT: if (y < 60 && x < 250) inj = K_X;
     }
@@ -685,7 +734,8 @@ static void t_tap(int x, int y) {
     case SEARCH: { if (y >= 270 && y < 318) { type(0x1d); break; } int r = (y - KY0 + 2) / KRH, c = (x - 3) / 25; if (y < KY0 - 2 || c < 0 || c > 9 || r > 3) return; ky = r; kx = c; inj = K_A; break; }
     case JUMP: { int c = (x - 11) / 78, r = (y - 125) / 56; if (x >= 11 && c < 3 && y >= 125 && r < 4) jump_key(r * 3 + c); break; }
     case READER: if (y < BH0) { if (x >= 202) { t_free = 0; R.tg = x >= 228 ? maxv(0, R.h - BVH) : 0; R.sc = R.tg; inj = x >= 228 ? K_DOWN : K_UP; } } else if (y >= SH - TBH) { static const u32 k[5] = {K_A, K_X, K_Y, K_SELECT, K_START}; inj = k[clampi(x / 51, 0, 4)]; } break;
-    case KIBLAT: if (y >= kbtn(0) - 3 && y < kbtn(1) - 3) inj = K_A; else if (y >= kbtn(1) - 3) inj = K_X; else if (K_.on) inj = K_Y; break;
+    case PANDU: if (y >= SH - 62) inj = x < SW / 2 && pd ? K_L : K_A; break;
+    case KIBLAT: if (y < BH0) { if (x > SW - 80) buka_pandu(); } else if (y >= kbtn(0) - 3 && y < kbtn(1) - 3) inj = K_A; else if (y >= kbtn(1) - 3) inj = K_X; else if (K_.on) inj = K_Y; break;
     case GDET: case ABOUT: break;
     default: { int n, rh; lsize(s, &n, &rh); if (y < ltop(s)) return; if ((s == SALAT || s == KOTA) && y >= SH - TBH) { static const u32 k[2][4] = {{K_L, K_R, K_A, K_X}, {K_X, K_X, K_A, K_A}}; inj = k[s == KOTA][clampi(x / 64, 0, 3)]; return; }
         for (int i = 0; i < n; i++) { int q = rowy(s, i); if (y >= q && y < q + rh) { int sama = L[s].sel == i; L[s].sel = i; t_free = 1; dirty = ALL; if (s == SALAT || (s == KOTA && !sama)) break; int o = s == SET ? SO[i] : 0; inj = s == SET && (o < 3 || o == 7) && x > SW - 110 && x < SW - 62 ? K_LEFT : K_A; } } }

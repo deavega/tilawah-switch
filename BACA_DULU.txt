@@ -1,4 +1,4 @@
-TILAWAH 1.5 - Al-Qur'an, terjemahan Kemenag, jadwal salat, dan arah kiblat
+TILAWAH 1.6 - Al-Qur'an, terjemahan Kemenag, jadwal salat, dan arah kiblat
 untuk Nintendo Switch
 
 PASANG
@@ -29,11 +29,22 @@ JADWAL SALAT
   sekitar 1 menit dari jadwal resmi. Pastikan jam dan zona waktu konsol benar.
 
 ARAH KIBLAT
-  Switch tidak punya kompas. Pakai salah satu:
-  1. Hadapkan badan ke arah matahari, lalu putar sesuai angka di layar.
-  2. Pegang konsol mendatar, arahkan sisi atasnya ke matahari (A) atau ke
-     utara sejati (X), lalu putar konsol. Jarumnya mengikuti sensor gerak.
-  Jangan menatap matahari; sejajarkan konsol dengan bayangan benda tegak.
+  Switch tidak punya kompas seperti HP, jadi arah awalnya dikunci dulu.
+    Kota : cukup dipilih sekali, tersimpan terus.
+    Arah : cukup dikunci sekali tiap membuka aplikasi. Jarumnya lalu
+           mengikuti putaran konsol sendiri.
+  Panduan bergambar tampil saat pertama membuka layar ini; tekan Y untuk
+  membukanya lagi.
+
+  Siang  Letakkan konsol mendatar, sejajar bayangan pensil tegak, sisi atas
+         ke arah matahari. Tekan A.
+  Malam  Sejajarkan sisi atas konsol dengan utara di kompas HP (beri jarak
+         sekitar 30 cm). Tekan X.
+  Lalu putar konsol sampai lambang Ka'bah berada di atas.
+
+  Kunci lepas bila konsol tidur, masuk dok, atau tombol HOME ditekan. Sensor
+  bergeser perlahan; kunci ulang bila sudah beberapa menit.
+  Jangan menatap matahari.
 
 SIMPANAN
   /switch/Tilawah/save.dat dan salat.dat. Jangan dihapus saat memperbarui.

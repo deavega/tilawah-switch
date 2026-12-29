@@ -24,14 +24,14 @@ s64 plat_now(int *zona) {
 }
 
 /* ================= sensor gerak ================= */
-static HidSixAxisSensorHandle hs; static int gyro; static double yaw; static u64 ytick;
+static HidSixAxisSensorHandle hs; static int gyro, sesi; static double yaw; static u64 ytick;
 static void yaw_tick(void) {                                /* putaran terhadap gravitasi: percepatan menunjuk ke bawah saat diam */
-    static HidSixAxisSensorState st[16]; static u64 akhir; u64 t = armGetSystemTick(); double dt = ytick ? armTicksToNs(t - ytick) / 1e9 : 0, w = 0; ytick = t; int m = 0, n = hidGetSixAxisSensorStates(hs, st, 16);
-    gyro = appletGetOperationMode() == AppletOperationMode_Handheld && n > 0 && st[0].attributes & HidSixAxisSensorAttribute_IsConnected; if (!gyro) return;
+    static HidSixAxisSensorState st[16]; static u64 akhir; int dulu = gyro; u64 t = armGetSystemTick(); double dt = ytick ? armTicksToNs(t - ytick) / 1e9 : 0, w = 0; ytick = t; int m = 0, n = hidGetSixAxisSensorStates(hs, st, 16);
+    gyro = appletGetOperationMode() == AppletOperationMode_Handheld && n > 0 && st[0].attributes & HidSixAxisSensorAttribute_IsConnected; if (gyro && (!dulu || dt > .5)) sesi++; if (!gyro) return;      /* terputus atau tertidur: arah lama tidak berlaku */
     for (int i = 0; i < n; i++) { const HidSixAxisSensorState *s = &st[i]; if (i && s->sampling_number <= akhir) break; const HidVector *a = &s->acceleration, *g = &s->angular_velocity; double k = sqrt(a->x * a->x + a->y * a->y + a->z * a->z); if (k < .3) continue; w += (g->x * a->x + g->y * a->y + g->z * a->z) / k; m++; }
-    akhir = st[0].sampling_number; if (!m || dt > .25) return; w /= m; if (fabs(w) > .0015) yaw += w * 360 * dt;      /* putaran per detik -> derajat */
+    akhir = st[0].sampling_number; if (!m || dt > .5) return; w /= m; if (fabs(w) > .0015) yaw += w * 360 * dt;      /* putaran per detik -> derajat */
 }
-int plat_yaw(double *d) { *d = yaw; return gyro; }
+int plat_yaw(double *d) { *d = yaw; return gyro ? sesi : 0; }
 
 /* ================= murotal ================= */
 #define MINIMP3_ONLY_MP3

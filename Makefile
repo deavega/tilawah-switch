@@ -4,7 +4,7 @@ $(error "Setel DEVKITPRO dulu, misalnya export DEVKITPRO=/opt/devkitpro")
 endif
 APP_TITLE   := Tilawah
 APP_AUTHOR  := deavega
-APP_VERSION := 1.5
+APP_VERSION := 1.6
 APP_ICON    := $(CURDIR)/meta/icon.jpg
 include $(DEVKITPRO)/libnx/switch_rules
 ARCH    := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
