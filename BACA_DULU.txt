@@ -1,0 +1,49 @@
+TILAWAH 1.5 - Al-Qur'an, terjemahan Kemenag, jadwal salat, dan arah kiblat
+untuk Nintendo Switch
+
+PASANG
+  Perlu konsol dengan custom firmware (Atmosphere) dan menu homebrew.
+  Salin folder "switch" ke akar kartu SD, lalu buka Tilawah dari menu homebrew.
+  Mode genggam tampil 1280x720, di dok 1920x1080.
+
+MUROTAL (opsional, Syekh Mahmud Khalil Al-Husary)
+  Ekstrak murotal-juz30.zip atau murotal-30juz.zip, salin folder "murotal" ke:
+    /switch/Tilawah/murotal/001.mur ...
+  Berkasnya sama dengan versi PSP, Vita, DS, dan 3DS.
+
+SAAT MEMBACA
+  L / R            halaman mushaf sebelumnya / berikutnya
+  Atas / Bawah     gulir terjemahan, lalu pindah ayat
+  Kiri / Kanan     surah sebelumnya / berikutnya
+  A                menu        B   kembali / hentikan murotal
+  X                tajwid      Y   simpan / hapus penanda
+  -                putar / jeda murotal
+  +                pengaturan (di beranda: keluar)
+  Sentuh           ketuk ayat untuk memilihnya; geser mushaf ke kanan untuk
+                   halaman berikutnya
+
+JADWAL SALAT
+  Pilih kabupaten/kota sekali saja (514 wilayah Indonesia).
+  L / R ganti bulan, A hari ini, X ganti kota, Y arah kiblat.
+  Dihitung di konsol dengan kriteria Kemenag, tanpa internet. Bisa berbeda
+  sekitar 1 menit dari jadwal resmi. Pastikan jam dan zona waktu konsol benar.
+
+ARAH KIBLAT
+  Switch tidak punya kompas. Pakai salah satu:
+  1. Hadapkan badan ke arah matahari, lalu putar sesuai angka di layar.
+  2. Pegang konsol mendatar, arahkan sisi atasnya ke matahari (A) atau ke
+     utara sejati (X), lalu putar konsol. Jarumnya mengikuti sensor gerak.
+  Jangan menatap matahari; sejajarkan konsol dengan bayangan benda tegak.
+
+SIMPANAN
+  /switch/Tilawah/save.dat dan salat.dat. Jangan dihapus saat memperbarui.
+
+SUMBER
+  Teks, terjemahan, catatan kaki: Kemenag RI, Edisi Penyempurnaan 2019
+  Dataset: github.com/haidarhafiz21/alquran-terjemahan
+  Data kota dan peta: github.com/cahyadsn/wilayah (MIT)
+  Huruf Arab: LPMQ Isep Misbah (c) LPMQ. Huruf Latin: Inter (OFL)
+  Murotal: everyayah.com. Pemutar MP3: minimp3 (CC0)
+  Tajwid dibandingkan dengan cpfair/quran-tajweed (CC BY 4.0)
+  Dibuat dengan libnx (switchbrew).
+  Bukan produk resmi Kemenag dan belum ditashih LPMQ.
