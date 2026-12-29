@@ -2,7 +2,7 @@
 #include "gfx.h"
 #include <math.h>
 u32 *fb; int SC = 2; static u32 *F; static int ST, W, H, l0, l1, c0, c1;
-void d_target(int s) { ST = FBW; F = fb + (s ? TW * SC : 0); W = (s ? SW : TW) * SC; H = FBH; l0 = c0 = 0; l1 = W; c1 = H; }
+void d_target(int s) { ST = FBW; F = fb + (s == 1 ? TW * SC : 0); W = (s == 2 ? 640 : s ? SW : TW) * SC; H = FBH; l0 = c0 = 0; l1 = W; c1 = H; }
 void d_clip(int x, int y, int w, int h) { if (!w) { l0 = c0 = 0; l1 = W; c1 = H; return; } l0 = x < 0 ? 0 : x; c0 = y < 0 ? 0 : y; l1 = x + w > W ? W : x + w; c1 = y + h > H ? H : y + h; }
 static inline u32 mix(u32 d, u32 c, u32 a) { u32 b = 256 - a, rb = ((d & 0xff00ff) * b + (c & 0xff00ff) * a) >> 8, g = ((d & 0xff00) * b + (c & 0xff00) * a) >> 8; return 0xff000000u | (rb & 0xff00ff) | (g & 0xff00); }      /* a: 0..256 */
 void d_rect(int x, int y, int w, int h, u32 c) {

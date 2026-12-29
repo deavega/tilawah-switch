@@ -18,14 +18,14 @@ extern int SC;
 typedef struct { const u8 *px; u16 w, h; } Tex;            /* A8 lurus */
 /* gambar.c: perender piksel, dipakai bersama simulator */
 extern u32 *fb;
-void d_target(int s);                                      /* 0 = panel kiri, 1 = panel kanan */
+void d_target(int s);                                      /* 0 = panel kiri, 1 = panel kanan, 2 = seluruh layar */
 void d_rect(int x, int y, int w, int h, u32 c);
 void d_grad(int x, int y, int w, int h, u32 top, u32 bot);
 void d_spr(const Tex *t, int u, int v, int w, int h, int x, int y, u32 c);
 void d_clip(int x, int y, int w, int h);                   /* w = 0: seluruh panel */
 void d_poly(const float *p, int n, u32 c);                 /* segi-n cembung, tepi halus */
 void d_ring(float cx, float cy, float r0, float r1, u32 c);
-enum { K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_A = 16, K_B = 32, K_X = 64, K_Y = 128, K_L = 256, K_R = 512, K_START = 1024, K_SELECT = 2048 };
+enum { K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_A = 16, K_B = 32, K_X = 64, K_Y = 128, K_L = 256, K_R = 512, K_START = 1024, K_SELECT = 2048, K_PENUH = 4096 };
 /* platform */
 void plat_save(int id, const void *p, int n);              /* 0 = save.dat, 1 = salat.dat */
 int plat_load(int id, void *p, int n);

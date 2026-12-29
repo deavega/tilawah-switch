@@ -15,6 +15,7 @@ Versi lain: [PSP dan PS Vita](https://github.com/deavega/tilawah) · [Nintendo D
 ## Fitur
 
 - Teks Mushaf Standar Indonesia dengan huruf LPMQ Isep Misbah, mengalir seperti mushaf
+- Dua tampilan bacaan: mushaf dan terjemahan berdampingan, atau mushaf selebar layar
 - Terjemahan Kemenag Edisi Penyempurnaan 2019, catatan kaki, dan transliterasi
 - Tajwid berwarna; tiap ayat bisa dibuka hukum bacaannya beserta alasannya, plus 35 materi tajwid
 - Cari `yasin`, `2:255`, `baqarah 255`, `juz 30`, atau kata terjemahan
@@ -63,8 +64,11 @@ Pastikan tidak bertumpuk menjadi `murotal/murotal/001.mur`.
 | Y | simpan / hapus penanda |
 | − | putar / jeda murotal |
 | + | pengaturan (di beranda: keluar) |
+| Tekan stik | mushaf layar penuh / dua panel |
 
 Semua layar bisa disentuh. Ketuk ayat di mushaf untuk memilihnya; geser mushaf ke kanan untuk halaman berikutnya.
+
+![Mushaf layar penuh](docs/layar-penuh.png)
 
 ## Jadwal salat
 

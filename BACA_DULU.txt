@@ -1,4 +1,4 @@
-TILAWAH 1.6 - Al-Qur'an, terjemahan Kemenag, jadwal salat, dan arah kiblat
+TILAWAH 1.7 - Al-Qur'an, terjemahan Kemenag, jadwal salat, dan arah kiblat
 untuk Nintendo Switch
 
 PASANG
@@ -19,6 +19,8 @@ SAAT MEMBACA
   X                tajwid      Y   simpan / hapus penanda
   -                putar / jeda murotal
   +                pengaturan (di beranda: keluar)
+  Tekan stik       mushaf selebar layar / dua panel (juga di menu A dan
+                   pengaturan)
   Sentuh           ketuk ayat untuk memilihnya; geser mushaf ke kanan untuk
                    halaman berikutnya
 

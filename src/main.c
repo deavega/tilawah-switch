@@ -80,12 +80,12 @@ int main(void) {
     SC = appletGetOperationMode() == AppletOperationMode_Console ? 3 : 2; fb = memalign(64, 1920 * 1080 * 4); if (!fb) { fatal("Memori tidak cukup.", &pad); return 1; } for (int i = 0; i < 1920 * 1080; i++) fb[i] = HEX(0x0A443C); layar(SC); tampil();
     const char *e = "Data tidak terbaca."; if (R_SUCCEEDED(romfsInit())) { FILE *f = fopen("romfs:/quran.dat", "rb"); if (f) { fseek(f, 0, SEEK_END); u32 n = ftell(f); rewind(f); u8 *d = memalign(64, n); if (d && fread(d, 1, n, f) == n) e = app_init(d, n); else e = "Memori tidak cukup."; fclose(f); } } if (e) { fatal(e, &pad); romfsExit(); return 1; }
     aud_init(); hidGetSixAxisSensorHandles(&hs, 1, HidNpadIdType_Handheld, HidNpadStyleTag_NpadHandheld); hidStartSixAxisSensor(hs);
-    static const u64 K[12] = {HidNpadButton_AnyUp, HidNpadButton_AnyDown, HidNpadButton_AnyLeft, HidNpadButton_AnyRight, HidNpadButton_A, HidNpadButton_B, HidNpadButton_X, HidNpadButton_Y, HidNpadButton_L | HidNpadButton_ZL, HidNpadButton_R | HidNpadButton_ZR, HidNpadButton_Plus, HidNpadButton_Minus}; int tx = 0, ty = 0, fok = 1;
+    static const u64 K[13] = {HidNpadButton_AnyUp, HidNpadButton_AnyDown, HidNpadButton_AnyLeft, HidNpadButton_AnyRight, HidNpadButton_A, HidNpadButton_B, HidNpadButton_X, HidNpadButton_Y, HidNpadButton_L | HidNpadButton_ZL, HidNpadButton_R | HidNpadButton_ZR, HidNpadButton_Plus, HidNpadButton_Minus, HidNpadButton_StickL | HidNpadButton_StickR}; int tx = 0, ty = 0, fok = 1;
     Event vs; ViDisplay disp; int vok = R_SUCCEEDED(viInitialize(ViServiceType_Default)) && R_SUCCEEDED(viOpenDefaultDisplay(&disp)) && R_SUCCEEDED(viGetDisplayVsyncEvent(&disp, &vs)); app_update(0); app_draw(); tampil();
     while (appletMainLoop() && !app_keluar) {
         if (vok) eventWait(&vs, 50000000); else svcSleepThread(16000000); int sc = appletGetOperationMode() == AppletOperationMode_Console ? 3 : 2, ganti = sc != SC; if (ganti) { app_scale(sc); layar(sc); }
         int fc = appletGetFocusState() == AppletFocusState_InFocus; if (fok && !fc) app_flush(); fok = fc;
-        padUpdate(&pad); u64 h = padGetButtons(&pad); u32 k = 0; for (int i = 0; i < 12; i++) if (h & K[i]) k |= 1u << i;
+        padUpdate(&pad); u64 h = padGetButtons(&pad); u32 k = 0; for (int i = 0; i < 13; i++) if (h & K[i]) k |= 1u << i;
         HidTouchScreenState ts = {0}; int on = hidGetTouchScreenStates(&ts, 1) && ts.count > 0; if (on) tx = ts.touches[0].x / 2, ty = ts.touches[0].y / 2; app_touch(on, tx, ty);
         yaw_tick(); if (app_update(k) || ganti) { app_draw(); tampil(); } aud_pump(3); if (sound) audrvUpdate(&drv);
     }
