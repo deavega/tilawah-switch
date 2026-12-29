@@ -27,7 +27,7 @@ Versi lain: [PSP dan PS Vita](https://github.com/deavega/tilawah) · [Nintendo D
 
 | Berkas | Isi | Ukuran |
 |---|---|---|
-| [Tilawah-Switch.zip](https://github.com/deavega/tilawah-switch/raw/main/rilis/Tilawah-Switch.zip) | aplikasi (`.nro`) | 8 MB |
+| [Tilawah-Switch.zip](https://github.com/deavega/tilawah-switch/releases/latest/download/Tilawah-Switch.zip) | aplikasi (`.nro`) | 8 MB |
 | [murotal-juz30.zip](https://github.com/deavega/tilawah/releases/download/v1.2/murotal-juz30.zip) | suara Al-Fatihah + Juz 30 (opsional) | 42 MB |
 | [murotal-30juz.zip](https://github.com/deavega/tilawah/releases/download/v1.2/murotal-30juz.zip) | suara lengkap 114 surah (opsional) | 1,2 GB |
 
