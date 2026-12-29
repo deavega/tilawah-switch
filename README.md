@@ -4,6 +4,8 @@
 
 Pembaca Al-Qur'an luring untuk **Nintendo Switch**, dengan terjemahan Kemenag, tajwid berwarna, murotal, **jadwal salat**, dan **arah kiblat**. Mushaf di kiri, terjemahan di kanan.
 
+<p align="center"><img src="docs/mock.png" width="760" alt="Tilawah di Nintendo Switch"></p>
+
 ![Tampilan](docs/tampilan.png)
 
 > Ada masalah? Laporkan lewat [issue](https://github.com/deavega/tilawah-switch/issues) dengan menyebut model konsol.
