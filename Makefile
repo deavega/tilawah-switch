@@ -4,14 +4,14 @@ $(error "Setel DEVKITPRO dulu, misalnya export DEVKITPRO=/opt/devkitpro")
 endif
 APP_TITLE   := Tilawah
 APP_AUTHOR  := deavega
-APP_VERSION := 1.7
+APP_VERSION := 1.8
 APP_ICON    := $(CURDIR)/meta/icon.jpg
 include $(DEVKITPRO)/libnx/switch_rules
 ARCH    := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 CFLAGS  := -g -O2 -Wall -Wno-misleading-indentation -Wno-format-truncation -ffunction-sections $(ARCH) -D__SWITCH__ -I$(LIBNX)/include
 LDFLAGS := -specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -L$(LIBNX)/lib
 OBJ     := $(addprefix build/,main.o app.o gambar.o salat.o)
-Tilawah.nro: build/Tilawah.elf meta/icon.jpg romfs/quran.dat
+Tilawah.nro: build/Tilawah.elf meta/icon.jpg romfs/quran.dat romfs/contoh.mur
 	nacptool --create "$(APP_TITLE)" "$(APP_AUTHOR)" "$(APP_VERSION)" build/Tilawah.nacp
 	elf2nro $< $@ --icon=$(APP_ICON) --nacp=build/Tilawah.nacp --romfsdir=romfs
 build/Tilawah.elf: $(OBJ)

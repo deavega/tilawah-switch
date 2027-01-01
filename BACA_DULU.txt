@@ -1,4 +1,4 @@
-TILAWAH 1.7 - Al-Qur'an, terjemahan Kemenag, jadwal salat, dan arah kiblat
+TILAWAH 1.8 - Al-Qur'an, terjemahan Kemenag, jadwal salat, dan arah kiblat
 untuk Nintendo Switch
 
 PASANG
@@ -23,6 +23,10 @@ SAAT MEMBACA
                    pengaturan)
   Sentuh           ketuk ayat untuk memilihnya; geser mushaf ke kanan untuk
                    halaman berikutnya
+
+BELAJAR TAJWID
+  X atau sentuh "Dengar"  suara contoh (Al-Husary), tanpa perlu paket murotal
+  Kiri / Kanan            contoh lain
 
 JADWAL SALAT
   Pilih kabupaten/kota sekali saja (514 wilayah Indonesia).
@@ -58,5 +62,6 @@ SUMBER
   Huruf Arab: LPMQ Isep Misbah (c) LPMQ. Huruf Latin: Inter (OFL)
   Murotal: everyayah.com. Pemutar MP3: minimp3 (CC0)
   Tajwid dibandingkan dengan cpfair/quran-tajweed (CC BY 4.0)
+  Waktu tiap kata untuk suara contoh: cpfair/quran-align (CC BY 4.0)
   Dibuat dengan libnx (switchbrew).
   Bukan produk resmi Kemenag dan belum ditashih LPMQ.

@@ -42,7 +42,7 @@ int plat_yaw(double *d) { *d = yaw; return gyro ? sesi : 0; }
 static AudioDriver drv; static AudioDriverWaveBuf wb[NB]; static s16 *pcmbuf, pcm[MINIMP3_MAX_SAMPLES_PER_FRAME]; static int sound, wr, queued, asur = -1, playing, paused, more, hz; static FILE *af; static u32 aoff[290], a0, a1, apos, dsmp, done; static u8 ibuf[8192]; static int inpos, infill; static mp3dec_t dec;
 const char *aud_why(void) { return sound ? "Murotal surah ini belum disalin" : "Suara tidak tersedia"; }
 int aud_open(int s, int n) {
-    if (!sound) return 0; if (af && asur == s) return 1; if (af) fclose(af); af = 0; char b[80]; snprintf(b, sizeof b, DIRS "murotal/%03d.mur", s + 1); FILE *f = fopen(b, "rb"); if (!f) return 0;
+    if (!sound) return 0; if (af && asur == s) return 1; if (af) fclose(af); af = 0; char b[80]; if (s < 0) strcpy(b, "romfs:/contoh.mur"); else snprintf(b, sizeof b, DIRS "murotal/%03d.mur", s + 1);      /* -1: suara contoh tajwid */ FILE *f = fopen(b, "rb"); if (!f) return 0;
     u32 h[2]; size_t z = n + 2; if (fread(h, 4, 2, f) != 2 || memcmp(h, "MUR1", 4) || h[1] != (u32)n || fread(aoff, 4, z, f) != z || fseek(f, 0, SEEK_END) || ftell(f) != (long)aoff[n + 1]) { fclose(f); return 0; } af = f; asur = s; return 1;
 }
 static void suara(int rate) { hz = rate; audrvVoiceInit(&drv, 0, 1, PcmFormat_Int16, rate); audrvVoiceSetDestinationMix(&drv, 0, AUDREN_FINAL_MIX_ID); audrvVoiceSetMixFactor(&drv, 0, 1, 0, 0); audrvVoiceSetMixFactor(&drv, 0, 1, 0, 1); audrvVoiceStart(&drv, 0); }

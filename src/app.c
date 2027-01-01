@@ -2,6 +2,8 @@
  * Turunan dari versi Nintendo 3DS (github.com/deavega/tilawah-3ds). */
 #include "gfx.h"
 #include "gen.h"
+#include "contoh.h"
+static int ex_ada(void);
 #include "salat.h"
 #include <math.h>
 #include <string.h>
@@ -574,9 +576,9 @@ static void draw_top(void) {
     case GUIDE: case GDET: { const Guide *g = &GU[s == GUIDE ? L[GUIDE].sel : gd_id]; u32 c = g->rule == R_SYAMSIYAH ? P->mute : g->rule && TJ[g->rule][0] ? rcol(g->rule) : P->acc; txtw(F24B, 14, 36, TW - 28, S_(g->title), P->ink); rrect(12, 48, minv(TW - 24, tw(F13B, S_(g->brief)) + 18), 22, 8, ALPHA(c, DARK ? 50 : 32)); txt(F13B, 21, 63, S_(g->brief), c); int y = 80;
         if (g->run != 0xffff) { int n = g->run & 15, q = g->run >> 4, sp = 12, x = 0; for (int i = 0; i < n; i++) { int w = aw(GT[q + i]); if (x && x + w > TW - 32) { x = 0; y += ALH[Z] * 3 / 4; } arun(GT[q + i], TW - 16 - x, y + ABASE[Z], c); x += w + sp; } y += ALH[Z] + 8; }
         if (g->nex) { const GEx *e = &GE[g->ex + gd_ex % g->nex]; const Aya *a = &AY[e->aya]; int h = SH - 26 - y; if (h > 150) h = 150; if (h > ALH[Z] + 14) { rrect(10, y, TW - 20, h, 12, P->card); snprintf(b, sizeof b, "Contoh %d dari %d", gd_ex % g->nex + 1, g->nex); txt(F11, 22, y + 19, b, P->mute); ref(b, sizeof b, e->aya); txtr(F13B, TW - 22, y + 19, b, P->acc); int w = arange_w(a->tok + e->w0, a->tok + e->w1), yy = y + 22 + (h - 22 - ALH[Z]) / 2 + ABASE[Z]; if (w < TW - 32) arange(a->tok + e->w0, a->tok + e->w1, TW / 2 + w / 2, yy, 0); else arun(TK[a->tok + e->w0], TW / 2 + aw(TK[a->tok + e->w0]) / 2, yy, 0); } }
-        if (s == GDET) HINTS({"<>", "Contoh"}, {"A", "Buka"}, {"L/R", "Materi"}, {"B", "Kembali"}); else HINTS({"A", "Pelajari"}, {"L/R", "Loncat"}, {"B", "Kembali"}); break; }
+        if (s == GDET && ex_ada()) HINTS({"X", "Dengar"}, {"<>", "Contoh"}, {"A", "Buka"}, {"L/R", "Materi"}); else if (s == GDET) HINTS({"<>", "Contoh"}, {"A", "Buka"}, {"L/R", "Materi"}, {"B", "Kembali"}); else HINTS({"A", "Pelajari"}, {"L/R", "Loncat"}, {"B", "Kembali"}); break; }
     case SET: top_aya(5, -1, -1); HINTS({"<>", "Ubah"}, {"B", "Selesai"}); break;
-    case ABOUT: hero(); icon(IC_SURAH, TW / 2 - 11, 122, P->hink); txtc(F24B, TW / 2, 178, "Tilawah", P->hink); txtc(F13, TW / 2, 202, "Versi 1.7 untuk Nintendo Switch", P->hmute); txtc(F13, TW / 2, 221, "Al-Qur" CH_APOS "an & terjemahan Kemenag", P->hmute); break;
+    case ABOUT: hero(); icon(IC_SURAH, TW / 2 - 11, 122, P->hink); txtc(F24B, TW / 2, 178, "Tilawah", P->hink); txtc(F13, TW / 2, 202, "Versi 1.8 untuk Nintendo Switch", P->hmute); txtc(F13, TW / 2, 221, "Al-Qur" CH_APOS "an & terjemahan Kemenag", P->hmute); break;
     case SALAT: draw_salat(); break; case KIBLAT: draw_kompas(); break; case PANDU: draw_pandu(); break; case KOTA: draw_peta();
     }
 }
@@ -600,7 +602,11 @@ static int prose(const char *s, int y, int draw) {     /* baris '#' = subjudul *
     static char l[1000]; while (*s) { int n = strcspn(s, "\n"), m = minv(n, 999); memcpy(l, s, m); l[m] = 0; s += n; if (*s) s++; if (*l == '#') { y += 6; if (draw) txt(F13B, 12, y + 14, l + 1, P->acc); y += 20; } else y += para(TF[sv.tr], 12, y + 14, SW - 28, TL[sv.tr], l, P->ink, draw, 0, 0) * TL[sv.tr]; } return y;
 }
 static const char ABT[] = "Teks Arab, terjemahan, transliterasi, dan catatan kaki: Al-Qur" CH_APOS "an dan Terjemahannya, Kementerian Agama RI, Edisi Penyempurnaan 2019 (quran.kemenag.go.id).\n#Dataset\nDihimpun dan diverifikasi silang oleh proyek haidarhafiz21/alquran-terjemahan.\n#Huruf\nLPMQ Isep Misbah, " CH_COPY " Lajnah Pentashihan Mushaf Al-Qur" CH_APOS "an. Huruf Latin: Inter (SIL OFL).\n#Murotal\nSyekh Mahmud Khalil Al-Husary, rekaman per ayat dari everyayah.com. Pemutar MP3: minimp3 (CC0).\n#Tajwid\nDihitung otomatis dari harakat Mushaf Standar Indonesia, lalu dibandingkan dengan data cpfair/quran-tajweed (CC BY 4.0). Pakailah sebagai alat bantu; talaqqi dengan guru tetap yang utama.\n#Jadwal salat & kiblat\nDihitung di konsol memakai kriteria Kementerian Agama RI: Subuh 20 derajat, Isya 18 derajat, Asar bayangan satu kali, ihtiyat 2 menit, dan ketinggian tempat. Hasilnya bisa berbeda sekitar 1 menit dari jadwal resmi; ikuti jadwal setempat bila berbeda.\n#Data kota\ncahyadsn/wilayah (MIT).\n#Pustaka\nlibnx (switchbrew).\n#Catatan\nAplikasi ini bukan produk resmi Kementerian Agama dan belum melalui tashih LPMQ. Beberapa spasi yang salah ketik di sumber dirapikan tanpa mengubah huruf atau harakat.";
-static void open_g(int i, int p) { gd_id = i; gd_ex = 0; L[GDET].sc = L[GDET].sel = 0; gd_h = prose(S_(GU[i].body), 6, 0) + 12; L[GUIDE].sel = i; if (p) push(GDET); dirty = ALL; }
+static int ex_on;                                      /* suara contoh tajwid sedang diputar */
+static void ex_stop(void) { if (ex_on) { aud_stop(); ex_on = 0; dirty |= BOT; } }
+static int ex_ada(void) { const Guide *g = &GU[gd_id]; return g->nex && ADA_CTH(g->ex + gd_ex); }
+static void ex_play(void) { if (ex_on) { ex_stop(); return; } if (!ex_ada()) return; pl_stop(); if (!aud_open(-1, N_CONTOH)) { say(aud_why()); return; } aud_play(GU[gd_id].ex + gd_ex + 1); aud_pause(0); ex_on = 1; dirty |= BOT; }
+static void open_g(int i, int p) { ex_stop(); gd_id = i; gd_ex = 0; for (int k = 0; k < GU[i].nex; k++) if (ADA_CTH(GU[i].ex + k)) { gd_ex = k; break; } L[GDET].sc = L[GDET].sel = 0; gd_h = prose(S_(GU[i].body), 6, 0) + 12; L[GUIDE].sel = i; if (p) push(GDET); dirty = ALL; }
 static const struct { int ic; const char *t; } MN[9] = {{IC_TAJ, "Tajwid ayat ini"}, {IC_PLAY, "Putar murotal dari sini"}, {IC_REP, "Ulang tiap ayat"}, {IC_MARK, "Simpan penanda"}, {IC_LR, "Lompat ke ayat"}, {IC_SEARCH, "Cari"}, {IC_GEAR, "Pengaturan"}, {IC_SURAH, "Beranda"}, {IC_LR, "Mushaf layar penuh"}};
 static const u8 MO[9] = {0, 1, 2, 3, 4, 8, 5, 6, 7};         /* urutan tampil */
 static int jv, jd;                                     /* lompat: angka, sudah mengetik */
@@ -653,7 +659,7 @@ static void draw_bot(void) {
     px_rect(0, 0, SW, SH, P->bg);
     switch (SCR) {
     case HOME: draw_home(); break; case READER: draw_reader(); break; case SEARCH: draw_search(); break; case JUMP: draw_jump(); break; case KIBLAT: draw_kiblat(); break; case PANDU: draw_pandu_teks(); break;
-    case GDET: px_clip(0, BH0, SW, LVH); prose(S_(GU[gd_id].body), BH0 + 6 - L[GDET].sc, 1); px_clip(0, 0, 0, 0); bar(BH0 + 3, LVH - 6, L[GDET].sc, gd_h); header(S_(GU[gd_id].title), 0); break;
+    case GDET: px_clip(0, BH0, SW, LVH); prose(S_(GU[gd_id].body), BH0 + 6 - L[GDET].sc, 1); px_clip(0, 0, 0, 0); bar(BH0 + 3, LVH - 6, L[GDET].sc, gd_h); header(S_(GU[gd_id].title), ex_ada() ? "     Berhenti" : 0); if (ex_ada()) { px_rect(SW - 100, 1, 100, BH0 - 3, P->bg); int w = tw(F11B, ex_on ? "Berhenti" : "Dengar") + 28; rrect(SW - 8 - w, 4, w, 20, 9, ex_on ? P->acc : P->sel); if (!ex_on) for (int k = 0; k < 8; k++) px_rect(SW + 2 - w + k, 10 + k / 2, k < 7 ? 2 : 1, 9 - k / 2 * 2, P->acc); else px_rect(SW + 2 - w, 10, 8, 8, P->onacc); txt(F11B, SW + 14 - w, 18, ex_on ? "Berhenti" : "Dengar", ex_on ? P->onacc : P->ink); } break;
     case ABOUT: px_clip(0, BH0, SW, LVH); prose(ABT, BH0 + 6 - L[ABOUT].sc, 1); px_clip(0, 0, 0, 0); bar(BH0 + 3, LVH - 6, L[ABOUT].sc, ab_h); header("Tentang & sumber", 0); break;
     default: draw_list();
     }
@@ -699,6 +705,7 @@ static int ease(int *v, int t) { int d = t - *v; if (!d) return 0; *v += abs(d) 
 int app_keluar; static int g_tg;
 static void prose_nav(int s) { int m = maxv(0, ltotal(s) - LVH); if (rep & K_DOWN) g_tg += 200; if (rep & K_UP) g_tg -= 200; g_tg = clampi(g_tg, 0, m); if (!t_free) ease(&L[s].sc, g_tg); else g_tg = L[s].sc; }
 static void upd(void) {
+    if (ex_on && (SCR != GDET || !aud_busy())) ex_stop();
     int s = SCR; if (s != HOME && s != READER && s != SEARCH && s != JUMP && s != GDET && s != ABOUT && s != KIBLAT && s != PANDU) nav(s); if (s != SEARCH) smode = 0;
     if (down & K_B && s != HOME && s != READER) { if (s == SET) { app_flush(); pop(); if (SCR == READER) reflow(); return; } pop(); return; }
     int n, rh; lsize(s, &n, &rh); int e = L[s].sel;
@@ -714,7 +721,7 @@ static void upd(void) {
     case RESULT: if (down & K_A) hit_open(); break;
     case SEARCH: { int o = kx + ky * 10; if (rep & K_LEFT) kx = (kx + 9) % 10; if (rep & K_RIGHT) kx = (kx + 1) % 10; if (rep & K_DOWN) ky = (ky + 1) % 4; if (rep & K_UP) ky = (ky + 3) % 4; if (o != kx + ky * 10) dirty |= BOT; if (rep & K_A) type(KB[ky][kx]); else if (rep & K_Y) type(0x1f); else if (rep & K_X) type(0x1e); else if (down & (K_START | K_R)) type(0x1d); break; }
     case GUIDE: if (down & K_A) open_g(e, 1), g_tg = 0; break;
-    case GDET: { const Guide *g = &GU[gd_id]; prose_nav(s); if (g->nex) { if (down & K_RIGHT) gd_ex = (gd_ex + 1) % g->nex, dirty |= TOP; if (down & K_LEFT) gd_ex = (gd_ex + g->nex - 1) % g->nex, dirty |= TOP; if (down & K_A) in_hl = 0, open_reader(GE[g->ex + gd_ex].aya, 0); } if (down & K_R) open_g((gd_id + 1) % N_GUIDE, 0), g_tg = 0; if (down & K_L) open_g((gd_id + N_GUIDE - 1) % N_GUIDE, 0), g_tg = 0; break; }
+    case GDET: { const Guide *g = &GU[gd_id]; prose_nav(s); if (g->nex) { if (down & K_RIGHT) ex_stop(), gd_ex = (gd_ex + 1) % g->nex, dirty = ALL; if (down & K_LEFT) ex_stop(), gd_ex = (gd_ex + g->nex - 1) % g->nex, dirty = ALL; if (down & (K_X | K_SELECT)) ex_play(); if (down & K_A) ex_stop(), in_hl = 0, open_reader(GE[g->ex + gd_ex].aya, 0); } if (down & K_R) open_g((gd_id + 1) % N_GUIDE, 0), g_tg = 0; if (down & K_L) open_g((gd_id + N_GUIDE - 1) % N_GUIDE, 0), g_tg = 0; break; }
     case ABOUT: prose_nav(s); break;
     case TAJ: if (down & K_A && n) open_g(guide_of(fi[e].rule), 1), g_tg = 0; if (down & K_X) pop(); break;
     case SET: if (down & (K_RIGHT | K_A)) set_val(e, 1); else if (down & K_LEFT) set_val(e, -1); if (SCR == SET && down & K_START) { app_flush(); pop(); if (SCR == READER) reflow(); } break;
@@ -756,7 +763,8 @@ static void t_tap(int x, int y) {
     case READER: if (y < BH0) { if (x >= 202) { t_free = 0; R.tg = x >= 228 ? maxv(0, R.h - BVH) : 0; R.sc = R.tg; inj = x >= 228 ? K_DOWN : K_UP; } } else if (y >= SH - TBH) { static const u32 k[5] = {K_A, K_X, K_Y, K_SELECT, K_START}; inj = k[clampi(x / 51, 0, 4)]; } break;
     case PANDU: if (y >= SH - 62) inj = x < SW / 2 && pd ? K_L : K_A; break;
     case KIBLAT: if (y < BH0) { if (x > SW - 80) buka_pandu(); } else if (y >= kbtn(0) - 3 && y < kbtn(1) - 3) inj = K_A; else if (y >= kbtn(1) - 3) inj = K_X; else if (K_.on) inj = K_Y; break;
-    case GDET: case ABOUT: break;
+    case GDET: if (y < BH0 && x > SW - 100) inj = K_X; break;
+    case ABOUT: break;
     default: { int n, rh; lsize(s, &n, &rh); if (y < ltop(s)) return; if ((s == SALAT || s == KOTA) && y >= SH - TBH) { static const u32 k[2][4] = {{K_L, K_R, K_A, K_X}, {K_X, K_X, K_A, K_A}}; inj = k[s == KOTA][clampi(x / 64, 0, 3)]; return; }
         for (int i = 0; i < n; i++) { int q = rowy(s, i); if (y >= q && y < q + rh) { int sama = L[s].sel == i; L[s].sel = i; t_free = 1; dirty = ALL; if (s == SALAT || (s == KOTA && !sama)) break; int o = s == SET ? SO[i] : 0; inj = s == SET && (o < 3 || o == 7) && x > SW - 110 && x < SW - 62 ? K_LEFT : K_A; } } }
     } dirty |= BOT;
